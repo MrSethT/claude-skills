@@ -65,5 +65,12 @@ Without `--automation-read-root` / `--automation-write-root` at launch, `doc_ope
 - `doc_close` is headless-only. In bridge mode, close with
   `command_run file.close {"document": <index>, "save": "discard"}`. Ask the user first if the
   document has unsaved changes.
+- `doc_select` is also headless-only. In bridge mode the newest opened/created document is active.
+  Commands such as `image.crop` act on the active document.
+- `session_list` returns the whole app state (very long). Prefer `doc_inspect` for the active doc.
+- Photos on scanned pages: `command_run file.automate.cropAndStraightenPhotos {}` makes a new
+  document per photo and returns its box. Rotate sideways plates with
+  `image.imageRotation.90cw` / `90ccw`. Check every result by reading the saved file. With a faded
+  (vignetted) edge it can stop short, so fall back to `image.crop {x,y,width,height}`.
 - If `session_list` reports the scratch disk is low on space, PhotoCraft keeps tiles in memory.
   Mention this before you do heavy work on large images.
