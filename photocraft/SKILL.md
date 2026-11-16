@@ -66,7 +66,16 @@ Without `--automation-read-root` / `--automation-write-root` at launch, `doc_ope
   `command_run file.close {"document": <index>, "save": "discard"}`. Ask the user first if the
   document has unsaved changes.
 - `doc_select` is also headless-only. In bridge mode the newest opened/created document is active.
-  Commands such as `image.crop` act on the active document.
+  Commands such as `image.crop` act on the active document. To switch, use
+  `command_run document.activate {"document": <tab index>}` (zero-based, in opening order).
+- `doc_place` is disabled in bridge mode. To combine images, `doc_open` each one, `doc_new` the
+  target canvas, then `layer.copyToDocument {"document": <target>, "source": <src>, "offset": [dx,dy]}`.
+- Removing marks: `select.lasso {"points": [...], "polygonal": true}` (or `select.rect`, with
+  `feather` for soft edges), then `edit.contentAwareFill {"layer": id, ...}`. If the fill window
+  reaches empty or transparent canvas, it leaves a blank patch. In that case, pass
+  `"sampling": "custom", "area": [x,y,w,h]` over clean, similar paper, and use
+  `"colorAdaptation": "veryHigh"`. Check by zooming in on the saved file (System.Drawing crop at 3x
+  into the scratchpad, then Read).
 - `session_list` returns the whole app state (very long). Prefer `doc_inspect` for the active doc.
 - Photos on scanned pages: `command_run file.automate.cropAndStraightenPhotos {}` makes a new
   document per photo and returns its box. Rotate sideways plates with
