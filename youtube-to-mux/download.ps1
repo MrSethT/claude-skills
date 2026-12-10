@@ -28,8 +28,10 @@ New-Item -ItemType Directory -Force $OutDir | Out-Null
 
 # Best video + best audio, highest resolution/fps/bitrate first. MKV holds any codec pair
 # (VP9/AV1 + Opus included) without re-encoding; Mux accepts MKV.
+# HLS (m3u8) video is a last resort: YouTube lists it with a higher estimated bitrate, so it
+# wins the sort, but it can arrive truncated with untimed packets that ffmpeg refuses to merge.
 $ytArgs = @(
-  '-f', 'bv*+ba/b', '-S', 'res,fps,hdr:12,vbr,abr',
+  '-f', 'bv*[protocol!*=m3u8]+ba/bv*+ba/b', '-S', 'res,fps,hdr:12,vbr,abr',
   '--merge-output-format', 'mkv', '--no-playlist', '--no-progress', '--no-overwrites',
   '-o', (Join-Path $OutDir '%(title).150B [%(id)s].%(ext)s'),
   '--print', 'after_move:%(.{filepath,title,id,width,height,fps,vcodec,acodec,duration})j',
