@@ -72,7 +72,10 @@ Never change the frame rate anywhere: no fps filters, no `-r`, nothing that conv
 5. **Suggest 2–3 cuts, ~20–35 s each** (past clips: 22–35 s), best first, one continuous take
    each (the template takes one section; don't stitch distant sentences together). Each should start at the
    start of a sentence and end on the strongest line. For each give: the time range (exact cue
-   times from the `.vtt`, start ~0.3 s before the first word, end ~0.5 s after the last — less if
+   times from the `.vtt`, start **0.5 s before the first word** — find the word's real onset with
+   silencedetect, since cue times are loose — so his voice's 0.5 s fade-in (remembering.ps1) ends
+   just as he speaks (user's wish, 2026-11-22); if the previous word ends less than 0.5 s before,
+   start right after it ends instead. End ~0.5 s after the last word — less if
    the next sentence starts sooner), length, the words verbatim in a block quote, and one line on
    why it moves people. Skip anything already made from this service (check `output\<year>`).
 6. **Stop** and ask which one (or other times). Keep the playback ID handy for step 2.

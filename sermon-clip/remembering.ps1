@@ -68,6 +68,9 @@ $cmds = @()
 $cmds += MotionCmds $sv $Position $Scale
 $cmds += KfCmd $sv 1 'opacity' 100 (F2T ($LV - 24))
 $cmds += KfCmd $sv 1 'opacity' 0 (F2T ($LV - 1))
+# Sermon voice fades in over the first $VoiceFadeIn frames (added 2026-11-22: the hard start was abrupt)
+$VoiceFadeIn = 15
+foreach ($f in 0..$VoiceFadeIn) { $cmds += KfCmd $sa 0 'level' (AmpDb ($f / [double]$VoiceFadeIn)) (F2T $f) }
 foreach ($f in ($LA - 24)..($LA - 1)) { $cmds += KfCmd $sa 0 'level' (AmpDb (($LA - 1 - $f) / 23.0)) (F2T $f) }
 
 # Outro sun shot + still (V1), green bar (V3), white rule (V4)

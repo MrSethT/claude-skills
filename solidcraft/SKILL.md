@@ -60,5 +60,11 @@ Two MCP servers are registered at user scope:
      `screenshot` to check. The user's current selection arrives at the end of each reply as
      `[Selected in SolidCraft right now: ...]` — use it for "this" / "the selected".
 
+   - **Saving / exporting:** the MCP server may only write inside its own temp folder
+     (`%LOCALAPPDATA%\Temp\solidcraft-mcp-<pid>-<id>`, named in the refusal) and the recovery folder.
+     Save/export there (create any subfolder with PowerShell first — export won't), then copy the files
+     to the user's folder. For 3D printing: `body.print_face` on every body, check `body.print_faces`
+     → `all_set`, then `file.export {path, bodies, lay_on_print_faces: true, quality: "fine"}` per part.
+
 6. Report in one or two sentences: bridge up on 7878, the open design (or empty), and which guides
    were loaded.

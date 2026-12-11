@@ -34,10 +34,27 @@ generated English caption track (WebVTT). The transcript is public at
      ```
    - Pick the **newest** asset that has a `track_id` and a `playback_id` and looks like a
      service: from a live stream (`live: true`) and longer than ~30 minutes. Skip short clips.
-     If the newest service has no ready text track yet (captions take a few minutes after the
-     stream ends), say so and offer the previous service instead. If two services are close
+     If two services are close
      together (e.g. a stream that was restarted), mention it and use the newer unless it is
      much shorter.
+   - **Transcript not ready yet → wait for it, don't fall back.** "Not ready" means today's
+     service (created today, local time) has no `ready` text track, or today's service asset
+     doesn't exist yet (stream still live / not started). Do **not** offer an older service.
+     Instead:
+     1. Tell the user in one line that today's transcript isn't ready and you'll check every
+        5 minutes and beep when it is.
+     2. Load `CronCreate` with ToolSearch and schedule a recurring job, cron `*/5 * * * *`,
+        prompt: `sermon-titles watch: re-run the Mux asset query from the sermon-titles skill.
+        If today's service has a ready text track, CronDelete this job, beep, and continue the
+        sermon-titles skill from step 2. If not, do nothing and say nothing.`
+        Keep the job ID. (Session-only: it stops if this Claude session closes.)
+     3. End the turn. On each firing, run the asset query; if still not ready, reply with
+        nothing more than "Still waiting." Give up and tell the user after 3 hours.
+     4. When it's ready: `CronDelete` the job, then beep (PowerShell):
+        ```
+        try { 1..3 | % { [console]::Beep(880,300); Start-Sleep -m 150 } } catch { [System.Media.SystemSounds]::Exclamation.Play() }
+        ```
+        then carry on with step 2.
 
 2. **Download and compact it** (PowerShell):
    ```
@@ -59,6 +76,10 @@ generated English caption track (WebVTT). The transcript is public at
    text itself. Count repeats across the whole sermon. (2026-11-15: the text was James 1:17, but
    the heart of it was "a genuine spirit of thankfulness", said several times; the title the user
    chose was **"An Unshakable Spirit of Thankfulness"**, which beat every verse-based title.)
+   But if the line he repeats most *is* a verse phrase — he says it again and again or has the
+   congregation say it aloud — that verse phrase is the key phrase. (2026-11-29: Luke 18:1,
+   "men ought always to pray and not to faint", said ~10 times and recited together; the user
+   chose **"Men Ought Always to Pray"** over "Persistent Prayer Makes a Difference".)
 5. **Suggest titles.** Give 6–8 titles that a Baptist congregation would recognize as a sermon
    title, each with a one-line reason tied to the transcript. **Lead with titles built on that key
    phrase**, lifted with one strong, true word that fits what he preached (unshakable, genuine,
@@ -66,6 +87,8 @@ generated English caption track (WebVTT). The transcript is public at
    - one from a memorable line or the main illustration,
    - a short punchy title (2–4 words),
    - at most one built on the verse's own words (KJV phrasing); verse-only titles tend to be flat,
+     unless that verse phrase is the key phrase from step 4 — then its plain KJV wording leads
+     the list, usually as the top pick, with no added word,
    - one that names the outline ("Three Reasons to…") only when the points are the point.
    Keep them faithful to what was preached — no clickbait, nothing the sermon didn't say.
    Mark your top pick.
