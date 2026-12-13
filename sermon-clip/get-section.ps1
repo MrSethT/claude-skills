@@ -38,9 +38,16 @@ $src = "https://stream.mux.com/$PlaybackId/high.mp4"
 $ErrorActionPreference = 'Continue'
 & curl.exe --silent --fail --head --output NUL $src
 $haveMp4 = ($LASTEXITCODE -eq 0)
-if (-not $haveMp4) { $src = "https://stream.mux.com/$PlaybackId.m3u8" }
+$vmap = '0:v:0'
+if (-not $haveMp4) {
+  # HLS lists one video stream per quality; ffmpeg's first is not the best, so map the tallest.
+  $src = "https://stream.mux.com/$PlaybackId.m3u8"
+  $hs = @(& ffprobe -v error -select_streams v -show_entries stream=height -of csv=p=0 $src 2>$null | Where-Object { $_ -match '^\d+' } | ForEach-Object { [int]($_ -replace '\D.*', '') })
+  $best = 0; for ($i = 1; $i -lt $hs.Count; $i++) { if ($hs[$i] -gt $hs[$best]) { $best = $i } }
+  $vmap = "0:v:$best"
+}
 & ffmpeg -hide_banner -loglevel error -y -ss $ss.ToString('0.######', $inv) -i $src -t $dur.ToString('0.######', $inv) `
-  -map 0:v:0 -map 0:a:0 -c:v libx264 -preset slow -crf 12 -pix_fmt yuv420p -c:a aac -b:a 320k -movflags +faststart $Out
+  -map $vmap -map 0:a:0 -c:v libx264 -preset slow -crf 12 -pix_fmt yuv420p -c:a aac -b:a 320k -movflags +faststart $Out
 $code = $LASTEXITCODE
 $ErrorActionPreference = 'Stop'
 if ($code -ne 0) { throw "ffmpeg failed ($code) reading $src" }

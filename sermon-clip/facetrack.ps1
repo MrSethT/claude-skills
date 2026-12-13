@@ -96,8 +96,10 @@ if ($Phase -eq 'track') {
   $start = $SourceInFrames; $tries = 0; $track = @{}
   while ($start -lt $total - 5 -and $tries -lt 40) {
     $tries++
-    EcRun @(@{ command = 'track.mask'; params = @{ layer = 1; mask = 1; method = 'faceOutline'; direction = 'forward'; start = ($start / $fps); end = ($total / $fps); wait = $true } },
-            @{ command = 'jobs.wait'; params = @{} }) | Out-Null
+    try {
+      EcRun @(@{ command = 'track.mask'; params = @{ layer = 1; mask = 1; method = 'faceOutline'; direction = 'forward'; start = ($start / $fps); end = ($total / $fps); wait = $true } },
+              @{ command = 'jobs.wait'; params = @{} }) | Out-Null
+    } catch { if ("$_" -match "layer's end") { break } else { throw } }   # tracked to the end already
     $track = EcKeys
     $last = ($track.Keys | Where-Object { $_ -ge $start } | Measure-Object -Maximum).Maximum
     $start = if ($last) { [int]$last + 1 } else { $start + 15 }
