@@ -7,7 +7,8 @@ Remembering_16x9_V3.kdenlive; the Intro nested sequence and the opening sun shot
   -AudioFrames     Section length in frames (get-section's audioFrames). The sermon picture runs
                    30 frames longer and fades out over its last 24 frames; the outro starts there.
   -Project         Default: G:\My Drive\GSBC\Videos\Remembering What\Remembering_16x9_V4.fcproj
-  -Position/-Scale Sermon reframe (default 494,960 @ 176.04% = the Kdenlive pulpit crop).
+  -Position/-Scale Sermon reframe (default 494,960 @ 178%: the pulpit crop, just tall enough to fill
+                   1920; the old Kdenlive 176.04% left 9 px gaps). Side camera: 494,970 @ 180.
 Needs FilmCraft running with its bridge (the /filmcraft skill). Saves the project.
 Prints JSON: sequence, sermonVideo/sermonAudio clip ids, durationFrames, durationSeconds.
 #>
@@ -17,7 +18,7 @@ param(
   [Parameter(Mandatory)][int]$AudioFrames,
   [string]$Project = 'G:\My Drive\GSBC\Videos\Remembering What\Remembering_16x9_V4.fcproj',
   [double[]]$Position = @(494, 960),
-  [double]$Scale = (100.0 * 3380 / 1920)
+  [double]$Scale = 178
 )
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\fc-lib.ps1"

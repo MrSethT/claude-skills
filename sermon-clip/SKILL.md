@@ -128,7 +128,7 @@ Never change the frame rate anywhere: no fps filters, no `-r`, nothing that conv
    **If tracking is poor** (coverage under ~0.8, e.g. he reads with his head down) and he stays in
    one place, offer a fixed crop instead (2026-11-15's chosen clip used one): read the tracker's x
    positions, take the middle of his head's range `cx` (source pixels) — not a guess from a few
-   frames — and set Motion position x = `540 - (cx - 960) * 1.7604` on the V2 clip
+   frames — and set Motion position x = `540 - (cx - 960) * 1.78` on the V2 clip
    (`effects.setParam`, effect `motion`, param `position`, value `@(x, 960)`), then check 5 frames.
    Skip steps 5–6 if the user agrees.
 5. **Stop for the tracking review in EffectCraft.** Tell the user the comp to look at, where the
@@ -144,9 +144,13 @@ Never change the frame rate anywhere: no fps filters, no `-r`, nothing that conv
    It reads the mask path back from EffectCraft (with the user's fixes, and saves them), smooths
    the side-to-side path (1.5 s window; `-SmoothFrames` for calmer/livelier), and writes Motion
    position keyframes (x only, every 6 frames) on the sermon clip (V2) so the face stays centred;
-   height and scale keep the default pulpit crop (y 960, 176.04%). It never lets the frame edge
+   height and scale keep the default pulpit crop (y 960, 178%). It never lets the frame edge
    show, and it saves the project. If the face was never found, leave the default crop and tell the
    user it needs framing by hand.
+   **Side camera:** its own picture has an 8 px black strip with a gray dash along the bottom, so the
+   default crop shows it. Pass `-Scale 180 -Position 494,970` to `remembering.ps1` and
+   `-Scale 180 -PosY 970` to `-Phase apply` (2026-12-20). On any camera, check that the top and
+   bottom rows of the exported frames are picture, not black or the sky shot.
 7. **Show frames** of the tracked result: export 4–5 frames spread across the sermon (start,
    quarter, middle, three-quarters, just before the fade) with
    `Fx 'file.exportFrame' @{ path=...png; format='png'; target='program'; sequence=<sequence>; time=(F2T <frame>) }`

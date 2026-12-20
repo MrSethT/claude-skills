@@ -14,6 +14,7 @@ Parameters:
   -SmoothFrames    apply: moving-average window (default 45 = 1.5 s); bigger = calmer camera.
   -KeyEvery        apply: keyframe spacing in frames (default 6).
   -FaceX           apply: where the face should sit horizontally in the 1080-wide frame (default 540).
+  -Scale/-PosY     apply: must match remembering.ps1's -Scale and -Position y (default 178, 960).
   -MaskRect        track: starting mask in source pixels [x,y,w,h] (default around the pulpit face).
 Needs EffectCraft running with its bridge on 9877 (/effectcraft); apply also needs FilmCraft on 9878.
 Prints JSON. track: trackedFrames, coverage, gaps (frame ranges with no face), effectcraftProject.
@@ -28,7 +29,7 @@ param(
   [int]$KeyEvery = 6,
   [double]$FaceX = 540,
   [double[]]$MaskRect = @(760, 160, 300, 300),
-  [double]$Scale = (100.0 * 3380 / 1920),
+  [double]$Scale = 178,
   [double]$PosY = 960
 )
 $ErrorActionPreference = 'Stop'
