@@ -69,7 +69,7 @@ Never change the frame rate anywhere: no fps filters, no `-r`, nothing that conv
    lifetime." — the user had the clip extended to include the last sentence). Check the audio for
    the real pause with `ffmpeg -ss <start> -i https://stream.mux.com/<id>/high.mp4 -t <len> -vn
    -af silencedetect=noise=-38dB:d=0.18 -f null -` when the cut point is inside a cue.
-5. **Suggest 2–3 cuts, ~20–35 s each** (past clips: 22–35 s), best first, one continuous take
+5. **Suggest 2–3 cuts, ~14–24 s each, 28 s at most**, best first, one continuous take
    each (the template takes one section; don't stitch distant sentences together). Each should start at the
    start of a sentence and end on the strongest line. For each give: the time range (exact cue
    times from the `.vtt`, start **0.5 s before the first word** — find the word's real onset with
@@ -78,6 +78,12 @@ Never change the frame rate anywhere: no fps filters, no `-r`, nothing that conv
    start right after it ends instead. End ~0.5 s after the last word — less if
    the next sentence starts sooner), length, the words verbatim in a block quote, and one line on
    why it moves people. Skip anything already made from this service (check `output\<year>`).
+   **Why short:** the template adds 4.4 s, so a 24 s section publishes at about 28 s and a 28 s one at
+   about 33 s. On YouTube (22 shorts, Jul 21 – Dec 15, 2026) published length vs median views was:
+   28 s or less → 760 (4 of 4 clips over 400), 29–33 s → 505 (5 of 9), 34 s or more → 176 (1 of 9).
+   It is a moderate link from a small sample, so the strength of the line still comes first: between
+   two equally strong cuts take the shorter, trim set-up before trimming the thought, and go past
+   28 s only for an exceptional line, saying so and why ("When God Says No", 40 s, got 1,399).
 6. **Stop** and ask which one (or other times). Keep the playback ID handy for step 2.
 
 ## Step 2 — Build it in FilmCraft (then stop for review)
