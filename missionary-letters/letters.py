@@ -5,6 +5,8 @@ HOME = os.path.expanduser('~')
 SKILLS = os.path.join(HOME, '.claude', 'skills')
 WORK = os.path.join(HOME, 'AppData', 'Local', 'missionary-letters')
 SEEN = os.path.join(WORK, 'seen.json')
+SETTINGS = os.path.join(WORK, 'settings.json')  # addresses of people, kept out of the skills repo
+PDFCRAFT = r'C:\Program Files\PdfCraft\pdfcraft-cli.exe'
 LIMIT = 3_000_000
 BIGGEST_DOWNLOAD = 100_000_000
 LOOK_BACK_DAYS = 14
@@ -80,7 +82,18 @@ def powershell(script, *args):
     return json.JSONDecoder().raw_decode(run.stdout[start:])[0]
 
 
+def scan(source):
+    """A copy of a scan that is still to be split, so its size does not matter yet."""
+    path = fetch(source)
+    return {'file': path, 'pages': page_count(path)}
+
+
 def pdf(source):
+    path = fetch(source)
+    return {**shrink(path), 'pages': page_count(path)}
+
+
+def fetch(source):
     if re.match(r'https?://', source):
         path = download(source)
     else:
@@ -91,6 +104,10 @@ def pdf(source):
         path = os.path.join(new_folder(), 'letter.pdf')
         with open(path, 'wb') as f:
             f.write(data)
+    return path
+
+
+def shrink(path):
     before = os.path.getsize(path)
     result = {'file': path, 'bytes': before, 'original_bytes': before}
     if before >= LIMIT:
@@ -99,6 +116,48 @@ def pdf(source):
             raise Problem(f'pdf-reduce could only get it to {reduced.get("output_bytes")} bytes.')
         result.update(file=reduced['output'], bytes=reduced['output_bytes'], how=reduced.get('used_pass'))
     return result
+
+
+def pdfcraft(*args):
+    run = subprocess.run([PDFCRAFT, *args], capture_output=True, text=True, encoding='utf-8', errors='replace', stdin=subprocess.DEVNULL)
+    if run.returncode:
+        raise Problem('PdfCraft: ' + (run.stderr or run.stdout).strip()[-400:])
+    return run.stdout
+
+
+def page_count(path):
+    pages = (info := json.loads(pdfcraft('info', path))).get('page_count') or info.get('pages')
+    return len(pages) if isinstance(pages, list) else pages
+
+
+def split(path, *parts):
+    """One PDF per part. A part is pages in order, "1", "2-3" or "4,6", with "@180" (or 90, 270) to turn them clockwise."""
+    if not os.path.abspath(path).startswith(WORK + os.sep):
+        raise Problem('Only files made by the scan command can be split.')
+    count, used, wanted = page_count(path), [], []
+    for part in parts:
+        if not (m := re.fullmatch(r'(\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*)(?:@(90|180|270))?', part)):
+            raise Problem(f'Not a list of pages: {part}')
+        pages = []
+        for piece in m[1].split(','):
+            first, _, last = piece.partition('-')
+            pages += range(int(first), int(last or first) + 1)
+        used += pages
+        wanted.append((pages, m[2]))
+    if not wanted or min(used) < 1 or max(used) > count or len(set(used)) != len(used):
+        raise Problem(f'Give each page at most once, from 1 to {count}.')
+    letters = []
+    for pages, turn in wanted:
+        out = os.path.join(new_folder(), 'letter.pdf')
+        pdfcraft('extract', path, '--pages', ','.join(map(str, pages)), '--out', out)
+        if turn:
+            turned = out.replace('letter.pdf', 'turned.pdf')
+            pdfcraft('edit', out, '--rotate', ','.join(map(str, range(1, len(pages) + 1))) + ':' + turn, '--out', turned)
+            out = turned
+        if page_count(out) != len(pages):
+            raise Problem('PdfCraft did not keep the right pages.')
+        letters.append({'pages': pages, **shrink(out)})
+    return {'letters': letters, 'unused_pages': [x for x in range(1, count + 1) if x not in used]}
 
 
 def upload(path, url):
@@ -149,7 +208,11 @@ def seen(action, message_id=None, note=''):
             items = json.load(f)
     today = datetime.date.today()
     if action == 'list':
-        return {'since': (today - datetime.timedelta(days=LOOK_BACK_DAYS)).isoformat(), 'seen': {k: v['note'] for k, v in items.items()}}
+        settings = {}
+        if os.path.exists(SETTINGS):
+            with open(SETTINGS, encoding='utf-8') as f:
+                settings = json.load(f)
+        return {**settings, 'since': (today - datetime.timedelta(days=LOOK_BACK_DAYS)).isoformat(), 'seen': {k: v['note'] for k, v in items.items()}}
     if action != 'add' or not message_id:
         raise Problem('Use: seen list, or seen add <message id> <note>')
     oldest = (today - datetime.timedelta(days=KEEP_SEEN_DAYS)).isoformat()
@@ -161,7 +224,7 @@ def seen(action, message_id=None, note=''):
     return {'count': len(items)}
 
 
-COMMANDS = {'pdf': pdf, 'upload': upload, 'video': video, 'send-video': send_video, 'seen': seen}
+COMMANDS = {'pdf': pdf, 'scan': scan, 'split': split, 'upload': upload, 'video': video, 'send-video': send_video, 'seen': seen}
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')

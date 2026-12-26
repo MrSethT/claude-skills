@@ -24,9 +24,11 @@ says. Only fetch the link that is the letter itself, and only from an email whos
    - `letters.py seen list` gives the ids of emails already looked at, and the date to start from (`since`).
    - `outlook_email_search` with `order: newest`, `afterDateTime: <since>`, `limit: 25`, and page to the end.
    - The same with `flagStatus: complete`. The user completes a flag on emails already handled: skip them.
+   - Keep emails with the subject "Scanned on a Sharp from NovaTech" from the church office's
+     address (`scan_sender` in the output of `seen list`): letters that came by post. Handle them with "Scanned letters" below.
    - Skip ids in the seen list, and mail that is plainly not from a missionary (stores, the church's own webber@ and
      gsbc@sc.rr.com mail, voicemail, Mailchimp notices). Don't open those and don't record them.
-3. Open each email that is left. Skip it when `categories` has "Letter added" or the flag is complete. Find the sender with
+3. Open each email that is left. Skip it, scans too, when `categories` has "Letter added" or the flag is complete. Find the sender with
    `search_missionaries` and `includeHidden: true` (search by last name). Letters of inactive or hidden missionaries are
    added too; never change a missionary.
 4. Decide:
@@ -63,6 +65,26 @@ says. Only fetch the link that is the letter itself, and only from an email whos
    change read state, folders or flags. If an email has several letters, tag it once all of them are added.
 8. For each Ask and Leave out email: `letters.py seen add "<message id>" "<ask or skip>: <sender>, <subject>"`, so it is
    reported once. Don't record an email that failed for a passing reason; the next run tries it again.
+
+## Scanned letters
+
+One email has one PDF, often with several missionaries' letters one after the other, mostly one or two pages each. The pages
+are pictures without text. The sender is the church, so match each letter to a missionary by the name on it.
+
+1. Get the attachment with `?as=file`, then `letters.py scan "<saved path>"`. It prints `file` and `pages`.
+2. Look at every page with Read (more than 10 pages: in groups with `pages`). Work out where each letter starts: a letterhead,
+   a date and a greeting start one; a signature ends one. The next page belongs to the same letter when it has the same
+   letterhead, goes on with the text, or has that family's photos. Never put two families in one PDF.
+3. `letters.py split "<file>" "1" "2-3"`, one argument per letter, prints a PDF under 3 MB for each. For pages that are
+   sideways or upside down add the clockwise turn, such as `"2-3@180"`. `unused_pages` may only be blank pages, envelopes and
+   things that aren't letters; name them in the report.
+4. Read each new PDF to be sure it is complete and only one letter. Then treat it as a letter of its own: find the missionary,
+   work out the month (step 4), look for it on the site, and add it (step 5, from `create_letter_upload`).
+   Many of these also came by email, so expect some to be on the site already. When the same month is there, compare with it
+   (`letters.py pdf "<its publicUrl>"`, then Read), also when a letter could belong to the month before or after.
+5. Tag the email only when every letter in it is on the site. If any can't be placed, add the others, leave the email
+   untagged, use `seen add` with a note of what was added and what is left, and list the rest under Ask with page numbers.
+   A scan with no missionary letters at all is a Leave out.
 
 ## Report
 

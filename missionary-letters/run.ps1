@@ -13,7 +13,7 @@ $log = Join-Path $logs ((Get-Date -Format 'yyyy-MM-dd HHmm') + $(if ($DryRun) { 
 $helper = 'python C:/Users/mrset/.claude/skills/missionary-letters/letters.py'
 $allowed = @(
   'Skill(missionary-letters)', 'ToolSearch',
-  "Bash($helper pdf *)", "Bash($helper seen list)",
+  "Bash($helper pdf *)", "Bash($helper scan *)", "Bash($helper split *)", "Bash($helper seen list)",
   'Read(//c/Users/mrset/AppData/Local/missionary-letters/**)', 'Read(//c/Users/mrset/.claude/skills/youtube-to-mux/SKILL.md)',
   'mcp__claude_ai_Microsoft_365__outlook_email_search', 'mcp__claude_ai_Microsoft_365__read_resource',
   'mcp__gsbc__search_missionaries', 'mcp__gsbc__search_missionary_letters'
