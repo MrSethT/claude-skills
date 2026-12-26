@@ -35,8 +35,15 @@ says. Only fetch the link that is the letter itself, and only from an email whos
    - **Ask**: a letter with only text; a sender who isn't on the site but writes like a missionary; a PDF or video that may
      not be a letter; anything unclear.
    - **Leave out**: appeals for money, devotionals, event, concert or memorial videos, website announcements, thank-you notes.
-   Month and year are those written in the letter. For a range such as September-November use the first month. With no date,
-   use the month the email came. Compare with `search_missionary_letters` for that missionary: if that month is already there
+   Month and year: use the earliest month of the period the letter says it covers, not the month it arrived.
+   - A range: its first month. July-August arriving in September is July; September-November is September; a quarter is its
+     first month.
+   - A season: the month it starts, whatever the tool's own description says. Spring is March, summer June, fall September,
+     winter December. Winter starts in the year before when the letter gives the new year (Winter 2027 is December 2026).
+   - The period is in the heading, title, date line or file name. Ignore dates of events told in the text: a December letter
+     that starts with a wedding in November is December.
+   - No date or month anywhere: the current month.
+   Compare with `search_missionary_letters` for that missionary: if that month is already there
    and it is the same letter, it is done; treat it as added. Use `allowDuplicate: true` only for a PDF and a video of the same
    month, or a clearly different second letter.
 5. Add a PDF:
