@@ -38,7 +38,7 @@ says. Only fetch the link that is the letter itself, and only from an email whos
    Month and year: use the earliest month of the period the letter says it covers, not the month it arrived.
    - A range: its first month. July-August arriving in September is July; September-November is September; a quarter is its
      first month.
-   - A season: the month it starts, whatever the tool's own description says. Spring is March, summer June, fall September,
+   - A season: the month the site starts it, as on its admin Letters page. Spring is April, summer June, fall September,
      winter December. Winter starts in the year before when the letter gives the new year (Winter 2027 is December 2026).
    - The period is in the heading, title, date line or file name. Ignore dates of events told in the text: a December letter
      that starts with a wedding in November is December.
