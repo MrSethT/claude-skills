@@ -31,9 +31,8 @@ says. Only fetch the link that is the letter itself, and only from an email whos
 3. Open each email that is left. Skip it, scans too, when `categories` has "Letter added" or the flag is complete. Find the sender with
    `search_missionaries` and `includeHidden: true` (search by last name). Letters of inactive missionaries are
    added too; never change a missionary.
-   **Paused: missionaries with `visible: false`.** Some are hidden for their safety, and stored PDFs are open to anyone who
-   guesses the address. Until the site keeps those private, don't upload or add anything for them, video to Mux included.
-   Treat the letter as Ask, reason "hidden missionary, waiting for private storage", and don't tag the email.
+   Those with `visible: false` may be hidden for their safety. The site keeps their PDFs in private storage, for
+   administrators only, so add them as usual, but never put their letters or names anywhere else.
 4. Decide:
    - **Add**: a prayer letter or ministry update with a PDF (attached, or a link such as "Printable PDF"), or a video that is
      itself the letter or update.
