@@ -63,8 +63,10 @@ says. Only fetch the link that is the letter itself, and only from an email whos
       `C:/Users/mrset/.claude/skills/youtube-to-mux/SKILL.md`, send it with `letters.py send-video "<file>" "<upload url>"`,
       and check the asset with `execute` until it is `ready`. Use Mux for nothing else, and never delete or change anything there.
    3. `add_missionary_letter` with `videoLink: https://player.mux.com/watch/<playback id>`.
-7. Only after the letter is on the site, tag its email: `outlook_modify_labels` with `addCategories: ["Letter added"]`. Don't
-   change read state, folders or flags. If an email has several letters, tag it once all of them are added.
+7. Only after the letter is on the site, tag its email and mark it read in one call: `outlook_modify_labels` with
+   `addCategories: ["Letter added"]` and `readState: "read"`. Don't change folders or flags, and leave the read state of every
+   other email alone. If an email has several letters, do this once all of them are added. A message that asks for a read
+   receipt is tagged but stays unread; that is not a failure.
 8. For each Ask and Leave out email: `letters.py seen add "<message id>" "<ask or skip>: <sender>, <subject>"`, so it is
    reported once. Don't record an email that failed for a passing reason; the next run tries it again.
 
