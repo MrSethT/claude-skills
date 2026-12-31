@@ -35,8 +35,10 @@ says. Only fetch the link that is the letter itself, and only from an email whos
    administrators only, so add them as usual, but never put their letters or names anywhere else.
 4. Decide:
    - **Add**: a prayer letter or ministry update with a PDF (attached, or a link such as "Printable PDF"), or a video that is
-     itself the letter or update.
-   - **Ask**: a letter with only text; a sender who isn't on the site but writes like a missionary; a PDF or video that may
+     itself the letter or update, or goes with it (a recap or building update linked in the letter's email). A video on
+     YouTube or Google Drive counts as a letter of its own: add it as well as the PDF, for the same month.
+   - **Ask**: a letter with only text; a video from a missionary with `visible: false` (Mux links are public, so don't upload
+     it); a video hosted anywhere other than YouTube or Google Drive; a sender who isn't on the site but writes like a missionary; a PDF or video that may
      not be a letter; anything unclear.
    - **Leave out**: appeals for money, devotionals, event, concert or memorial videos, website announcements, thank-you notes.
    Month and year: use the earliest month of the period the letter says it covers, not the month it arrived.
@@ -56,16 +58,24 @@ says. Only fetch the link that is the letter itself, and only from an email whos
       JSON with `file`. If `ok` is false, report it; don't work around it.
    2. Read `file` to be sure it is the right missionary's letter and to check the month.
    3. `create_letter_upload`, then `letters.py upload "<file>" "<uploadUrl>"`, then `add_missionary_letter` with the uploadId.
-6. Add a video (YouTube only):
-   1. `letters.py video "<youtube url>"` downloads it and prints `file`, `title`, `id`, `height`.
-   2. With Mux `execute`, first list recent assets and look for `meta.external_id` = `youtube:<id>`; reuse its public playback
-      id if it is there. Otherwise create a direct upload exactly as in step 3 of
-      `C:/Users/mrset/.claude/skills/youtube-to-mux/SKILL.md`, send it with `letters.py send-video "<file>" "<upload url>"`,
+6. Add a video (YouTube or Google Drive). Look for duplicates before every upload and every add:
+   1. `letters.py video "<url>"` downloads it and prints `file`, `title`, `id`, `height`, `duration`, `external_id`. A Drive file
+      that needs a sign-in or isn't a video fails: report it.
+   2. With Mux `execute`, go through all assets (`for await`, `limit: 100`), not only recent ones. It is the same video when
+      `meta.external_id` equals the printed `external_id`, or when the duration is within 1 second and the title is clearly
+      the same video (missionaries share one video on both YouTube and Drive). Then reuse its public playback id and don't upload.
+      Same duration but an unclear title: Ask.
+   3. Compare with every video `search_missionary_letters` gives for that missionary, in any month. If one has that playback
+      id, in a `player.mux.com` or `stream.mux.com` link, it is already on the site: don't add it again.
+   4. Not in Mux: create a direct upload exactly as in step 3 of
+      `C:/Users/mrset/.claude/skills/youtube-to-mux/SKILL.md`, but with the printed `external_id`, and the family's name in the
+      title when it isn't there. Send it with `letters.py send-video "<file>" "<upload url>"`,
       and check the asset with `execute` until it is `ready`. Use Mux for nothing else, and never delete or change anything there.
-   3. `add_missionary_letter` with `videoLink: https://player.mux.com/watch/<playback id>`.
+   5. `add_missionary_letter` with `videoLink: https://player.mux.com/watch/<playback id>`, and `allowDuplicate: true` only when
+      what that month already has is the PDF or a different video.
 7. Only after the letter is on the site, tag its email and mark it read in one call: `outlook_modify_labels` with
    `addCategories: ["Letter added"]` and `readState: "read"`. Don't change folders or flags, and leave the read state of every
-   other email alone. If an email has several letters, do this once all of them are added. A message that asks for a read
+   other email alone. If an email has several letters, or a letter and a video, do this once all of them are added. A message that asks for a read
    receipt is tagged but stays unread; that is not a failure.
 8. For each Ask and Leave out email: `letters.py seen add "<message id>" "<ask or skip>: <sender>, <subject>"`, so it is
    reported once. Don't record an email that failed for a passing reason; the next run tries it again.

@@ -175,18 +175,27 @@ def upload(path, url):
         raise Problem(f'The site answered {e.code}: {e.read(300).decode(errors="replace")}')
 
 
+DRIVE = r'https://drive\.google\.com/(?:file/(?:u/\d+/)?d/|open\?(?:.*&)?id=|uc\?(?:.*&)?id=)([\w-]+)'
+
+
 def video(url):
+    """A YouTube video, or one shared on Google Drive. external_id is how Mux knows it, to find duplicates."""
     parts = urllib.parse.urlsplit(url)
-    if parts.scheme != 'https' or not re.fullmatch(r'((www|m)\.)?youtube\.com|youtu\.be', parts.hostname or ''):
+    if not re.match(DRIVE, url) and (
+            parts.scheme != 'https' or not re.fullmatch(r'((www|m)\.)?youtube\.com|youtu\.be', parts.hostname or '')):
         try:  # newsletters wrap their links
             with urllib.request.build_opener(CheckedRedirects).open(
                     urllib.request.Request(check_url(url), headers={'User-Agent': 'Mozilla/5.0'}), timeout=60) as response:
                 url = response.geturl()
         except OSError as e:
             raise Problem(f'The link failed: {e}')
-        if not re.match(r'https://((www|m)\.)?(youtube\.com|youtu\.be)/', url):
-            raise Problem(f'Not a YouTube video: {url.split("?")[0]}')
-    return powershell(('youtube-to-mux', 'download.ps1'), '-Url', url)
+        if not re.match(DRIVE, url) and not re.match(r'https://((www|m)\.)?(youtube\.com|youtu\.be)/', url):
+            raise Problem(f'Not a YouTube or Google Drive video: {url.split("?")[0]}')
+    site = 'youtube'
+    if m := re.match(DRIVE, url):
+        site, url = 'gdrive', f'https://drive.google.com/file/d/{m[1]}/view'
+    result = powershell(('youtube-to-mux', 'download.ps1'), '-Url', url)
+    return {**result, 'external_id': f'{site}:{result["id"]}'}
 
 
 def send_video(path, url):
