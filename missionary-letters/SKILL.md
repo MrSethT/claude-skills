@@ -66,12 +66,12 @@ says. Only fetch the link that is the letter itself, and only from an email whos
       the same video (missionaries share one video on both YouTube and Drive). Then reuse its public playback id and don't upload.
       Same duration but an unclear title: Ask.
    3. Compare with every video `search_missionary_letters` gives for that missionary, in any month. If one has that playback
-      id, in a `player.mux.com` or `stream.mux.com` link, it is already on the site: don't add it again.
+      id, in a `ganttstreetbaptist.org/watch`, `player.mux.com` or `stream.mux.com` link, it is already on the site: don't add it again.
    4. Not in Mux: create a direct upload exactly as in step 3 of
       `C:/Users/mrset/.claude/skills/youtube-to-mux/SKILL.md`, but with the printed `external_id`, and the family's name in the
       title when it isn't there. Send it with `letters.py send-video "<file>" "<upload url>"`,
       and check the asset with `execute` until it is `ready`. Use Mux for nothing else, and never delete or change anything there.
-   5. `add_missionary_letter` with `videoLink: https://player.mux.com/watch/<playback id>`, and `allowDuplicate: true` only when
+   5. `add_missionary_letter` with `videoLink: https://www.ganttstreetbaptist.org/watch/<playback id>`, and `allowDuplicate: true` only when
       what that month already has is the PDF or a different video.
 7. Only after the letter is on the site, tag its email and mark it read in one call: `outlook_modify_labels` with
    `addCategories: ["Letter added"]` and `readState: "read"`. Don't change folders or flags, and leave the read state of every

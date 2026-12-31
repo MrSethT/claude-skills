@@ -1,6 +1,6 @@
 ---
 name: youtube-to-mux
-description: Download a YouTube video at its highest quality, upload it to the user's Mux account as a new asset through the Mux MCP server, and report the Mux watch page URL (https://player.mux.com/watch/<playback id>). Use when the user runs /youtube-to-mux with a YouTube URL, or asks to copy/move/upload a YouTube video to Mux.
+description: Download a YouTube video at its highest quality, upload it to the user's Mux account as a new asset through the Mux MCP server, and report its watch page URL on the church site (https://www.ganttstreetbaptist.org/watch/<playback id>). Use when the user runs /youtube-to-mux with a YouTube URL, or asks to copy/move/upload a YouTube video to Mux.
 argument-hint: "<youtube url>"
 ---
 
@@ -67,14 +67,14 @@ If no URL was given, ask for one. Only YouTube URLs (youtube.com, youtu.be) are 
             duration: a.duration, resolution_tier: a.resolution_tier };
    ```
    Stop when `status` is `ready` (or `errored` → report `errors`). The watch page works once
-   there's a public playback ID, even while the asset is still `preparing`; prefer to wait for
+   there's a public playback ID, but says the video is being prepared until the asset is ready; wait for
    `ready` so the link plays immediately.
 
 6. **Report**: start with the watch page URL alone in a fenced code block (no language tag, no
    other text inside) so it can be copied with one click:
    ````
    ```
-   https://player.mux.com/watch/<public playback id>
+   https://www.ganttstreetbaptist.org/watch/<public playback id>
    ```
    ````
    Then the title, resolution, duration, and the Mux asset ID, in two or three lines. Mention the local file in
